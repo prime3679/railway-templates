@@ -1,0 +1,25 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run template checks
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          found=0
+          for f in scripts/check_*.py; do
+            found=1
+            python3 "$f"
+            python3 "$f" --prove
+          done
+          if [ "$found" -eq 0 ]; then
+            echo "no scripts/check_*.py" >&2
+            exit 1
+          fi
